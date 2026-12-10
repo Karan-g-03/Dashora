@@ -1,13 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Clock3, ShieldCheck } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Checkout() {
   const { items, subtotal, deliveryCharge, total, clearCart } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', phone: '', address: '' });
+  const [form, setForm] = useState({
+    name: user?.name || '',
+    phone: user?.phone || '',
+    address: user?.address || '',
+  });
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      setForm({ name: user.name, phone: user.phone, address: user.address });
+    }
+  }, [user]);
 
   if (!items.length) {
     return (
@@ -21,7 +33,8 @@ export default function Checkout() {
   const updateField = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   const placeOrder = (event) => {
     event.preventDefault();
-    const phone = form.phone.replace(/\D/g, '');
+    const digits = form.phone.replace(/\D/g, '');
+    const phone = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
     if (form.name.trim().length < 2) return setError('Please enter your full name.');
     if (!/^[6-9]\d{9}$/.test(phone)) return setError('Enter a valid 10-digit Indian mobile number.');
     if (form.address.trim().length < 8) return setError('Please enter a complete delivery address.');

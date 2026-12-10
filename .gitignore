@@ -3,3 +3,6 @@ dist/
 dist-ssr/
 .env*
 npm-debug.log*
+backend/data/
+__pycache__/
+*.py[cod]
