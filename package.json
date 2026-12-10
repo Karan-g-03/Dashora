@@ -4,8 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "concurrently -k -n api,web \"python backend/auth_server.py\" \"vite --host 0.0.0.0\"",
+    "dev:api": "python backend/auth_server.py",
+    "dev:web": "vite --host 0.0.0.0",
     "build": "vite build",
+    "test:auth": "python -m unittest discover -s backend/tests -v",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
@@ -17,6 +20,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.2.1",
     "vite": "^6.4.1"
   }
 }
